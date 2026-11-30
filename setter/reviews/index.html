@@ -115,7 +115,7 @@
   var NUDGE = 'Just tell us your experience on a scale of 1 - 5 (5 = Great, 1 = Bad).\n- ' + BIZ;
 
   function ratingChoices() {
-    choices([['5', function () { happy(5); }], ['4', function () { happy(4); }], ['3', unhappy], ['1', unhappy], ['Who is this?', who], ['STOP', stop]]);
+    choices([['5', function () { happy(5); }], ['4', function () { happy(4); }], ['3', unhappy], ['2', unhappy], ['1', unhappy], ['Who is this?', who], ['STOP', stop]]);
   }
   function happy(stars) {
     var tail = stars === 5 ? 'It only takes 30 seconds to share why we earned your 5!' : 'It only takes 30 seconds to share your experience!';
@@ -208,6 +208,7 @@
   function finish() {
     out.hidden = false;
     out.innerHTML = '<b>That\'s the demo.</b><p>For your business, it texts every customer about a week after their visit, sends happy ones straight to your Google page, flags unhappy ones to you before they post anywhere, and turns your 5-star customers into referrals. It runs every day without anyone on your team touching it.</p>' +
+      '<p><b>The whole system can be yours for just $97 a month.</b> No setup fee. We plug it straight into your current system, and unlimited review requests are included.</p>' +
       '<p>Want this live for your business? Reply <b>"hi"</b> on Upwork and we\'ll set up a quick call.</p>';
     if (runs() < MAX_RUNS) {
       var again = document.createElement('button'); again.className = 'start'; again.textContent = 'Try another rating';
