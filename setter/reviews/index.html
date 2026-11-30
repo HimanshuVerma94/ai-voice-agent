@@ -142,7 +142,7 @@
   function drafts(picked, own) {
     var a = picked.map(function (k) { return LIKES[k][0]; }), b = picked.map(function (k) { return LIKES[k][1]; });
     own = own.trim().replace(/[.!\s]+$/, '');
-    if (own) { a.push(own.charAt(0).toLowerCase() + own.slice(1)); b.push(own.charAt(0).toLowerCase() + own.slice(1)); }
+    if (own) { a.push(own); b.push(own); }   // keep the customer's own words exactly (names stay capitalised)
     function join(list) { return list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1]; }
     return [
       'Had a great visit at ' + BIZ + '. ' + cap(join(a)) + '. Thanks to the whole team!',
