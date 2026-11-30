@@ -30,6 +30,17 @@
   .us { align-self:flex-end; background:var(--us); color:var(--usink); border-bottom-right-radius:6px; }
   .alert { align-self:stretch; background:var(--note); border:1px solid var(--noteline); border-radius:12px; padding:9px 12px; font-size:14px; }
   .typing { align-self:flex-start; color:var(--muted); font-size:14px; }
+  .helper { align-self:stretch; border:1px solid var(--line); border-radius:14px; padding:12px; font-size:15px; animation:pop .2s ease-out; }
+  .helper p { margin:4px 0 10px; color:var(--muted); font-size:14px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .chip, .draft button { font:inherit; font-size:14px; border:1px solid var(--line); background:transparent; color:var(--ink); border-radius:999px; padding:6px 12px; cursor:pointer; }
+  .chip.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .helper input { width:100%; font:inherit; padding:9px 12px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--ink); margin-bottom:10px; }
+  .helper .go { font:inherit; width:100%; border:0; background:var(--accent); color:#fff; border-radius:10px; padding:10px; cursor:pointer; font-weight:600; }
+  .helper .go:disabled { opacity:.7; font-weight:400; cursor:default; }
+  .drafts { margin-top:10px; }
+  .draft { display:flex; gap:10px; align-items:flex-start; justify-content:space-between; border-top:1px solid var(--line); padding:10px 0; }
+  .draft button { flex:none; color:var(--accent); border-color:var(--accent); }
   .lnk { text-decoration:underline; }
   @keyframes pop { from { transform:translateY(4px); opacity:0 } to { transform:none; opacity:1 } }
   .replies { display:flex; flex-wrap:wrap; gap:8px; padding:0 16px 16px; }
@@ -47,7 +58,7 @@
   <p class="sub">It texts every customer after their visit, sends happy ones to your Google page, flags unhappy ones to you first, and turns 5-star customers into referrals. Try it as one of your customers. One minute, no sign-up.</p>
   <ol class="steps">
     <li><b>1. Start the demo</b>You're a customer who visited last week.</li>
-    <li><b>2. Reply with a rating</b>Try a 5 first, then run it again with a 3.</li>
+    <li><b>2. Reply with a rating</b>Try a 5 first. It even helps you write the review. Then run it again with a 3.</li>
   </ol>
 
   <div class="phone">
@@ -104,15 +115,77 @@
   var NUDGE = 'Just tell us your experience on a scale of 1 - 5 (5 = Great, 1 = Bad).\n- ' + BIZ;
 
   function ratingChoices() {
-    choices([['5', happy], ['4', unhappy], ['3', unhappy], ['1', unhappy], ['Who is this?', who], ['STOP', stop]]);
+    choices([['5', function () { happy(5); }], ['4', function () { happy(4); }], ['3', unhappy], ['1', unhappy], ['Who is this?', who], ['STOP', stop]]);
   }
-  function happy() {
-    say('Thanks! It would mean a lot if you could click the link below and leave us a review!\n\nGoogle: [your Google review link]\n\nIt only takes 30 seconds to share why we earned your 5!', function () {
-      say('Also, we have a couple of ' + REF + ' for friends or family members to claim. All you have to do is share this link below so they can claim theirs!\n\n[your referral link]\n\nEach person you have fill out this form, we will add your name into the raffle 10 additional times!', function () {
-        alertCard('Owner alert: 5-star reply. Google review link and referral offer sent.');
-        finish();
-      }, 1600);
+  function happy(stars) {
+    var tail = stars === 5 ? 'It only takes 30 seconds to share why we earned your 5!' : 'It only takes 30 seconds to share your experience!';
+    say('Thanks! It would mean a lot if you could click the link below and leave us a review!\n\nGoogle: [your Google review link]\n\n' + tail, function () {
+      helper(function () {
+        say('Also, we have a couple of ' + REF + ' for friends or family members to claim. All you have to do is share this link below so they can claim theirs!\n\n[your referral link]\n\nEach person you have fill out this form, we will add your name into the raffle 10 additional times!', function () {
+          alertCard('Owner alert: ' + stars + '-star reply. Google review link, writing helper and referral offer sent.');
+          finish();
+        }, 1400);
+      });
     });
+  }
+
+  // Review-writing helper (King, 2026-11-30): the customer picks what they liked or types it,
+  // we draft 3 short reviews from THEIR words only, they pick one, copy it and paste it on Google.
+  var LIKES = {
+    'Friendly staff': ['the staff were really friendly', 'the team made me feel welcome'],
+    'On time': ['they were right on time', 'there was no waiting around'],
+    'Great results': ['I am really happy with the results', 'the results were great'],
+    'Clean place': ['the place was spotless', 'everything was clean and tidy'],
+    'Good value': ['it was good value for money', 'the price was fair for what I got']
+  };
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function drafts(picked, own) {
+    var a = picked.map(function (k) { return LIKES[k][0]; }), b = picked.map(function (k) { return LIKES[k][1]; });
+    own = own.trim().replace(/[.!\s]+$/, '');
+    if (own) { a.push(own.charAt(0).toLowerCase() + own.slice(1)); b.push(own.charAt(0).toLowerCase() + own.slice(1)); }
+    function join(list) { return list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1]; }
+    return [
+      'Had a great visit at ' + BIZ + '. ' + cap(join(a)) + '. Thanks to the whole team!',
+      cap(join(b)) + '. Really glad I went to ' + BIZ + '.',
+      a.map(function (s) { return cap(s) + '.'; }).join(' ')
+    ];
+  }
+  function copyText(text, btn) {
+    function done() { btn.textContent = 'Copied ✓'; }
+    try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+    function fallback() { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); done(); } catch (e) {} t.remove(); }
+  }
+  function helper(next) {
+    var g = gen, box = document.createElement('div'); box.className = 'helper';
+    box.innerHTML = '<b>Not sure what to write?</b><p>Tap what you liked, or type it in your own words. We\'ll draft a few lines for you.</p>' +
+      '<div class="chips"></div><input type="text" maxlength="120" placeholder="In your own words (optional)"><button class="go">Write it for me</button><div class="drafts"></div>';
+    thread.appendChild(box); box.scrollIntoView({ block: 'nearest' });
+    var chips = box.querySelector('.chips'), input = box.querySelector('input'), go = box.querySelector('.go'), list = box.querySelector('.drafts');
+    var picked = [];
+    Object.keys(LIKES).forEach(function (k) {
+      var c = document.createElement('button'); c.className = 'chip'; c.textContent = k;
+      c.onclick = function () { var i = picked.indexOf(k); if (i < 0) picked.push(k); else picked.splice(i, 1); c.classList.toggle('on'); };
+      chips.appendChild(c);
+    });
+    go.onclick = function () {
+      if (!picked.length && !input.value.trim()) { input.placeholder = 'Pick at least one, or type a few words'; input.focus(); return; }
+      list.innerHTML = '<p>Pick one, copy it, then paste it on Google. You can change any words before you post.</p>';
+      drafts(picked, input.value).forEach(function (d) {
+        var row = document.createElement('div'); row.className = 'draft';
+        var p = document.createElement('div'); p.textContent = d;
+        var cp = document.createElement('button'); cp.textContent = 'Copy';
+        cp.onclick = function () { copyText(d, cp); };
+        row.appendChild(p); row.appendChild(cp); list.appendChild(row);
+      });
+      var open = document.createElement('button'); open.className = 'go'; open.textContent = 'Open Google to paste';
+      open.onclick = function () {
+        open.disabled = true; open.textContent = 'In the live version this opens your Google review page';
+        if (g === gen) next();
+      };
+      list.appendChild(open);
+      list.scrollIntoView({ block: 'nearest' });
+    };
   }
   function unhappy() {
     say('Thank you for your response! Providing the best experience and top-notch customer service is our priority.\n\nCould you share a bit more about how we can improve or what would help bring your experience up to a 5?', function () {
