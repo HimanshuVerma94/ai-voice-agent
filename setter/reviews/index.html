@@ -4,111 +4,157 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>your business · AI Review Assistant Demo</title>
-<meta name="description" content="A live AI review assistant demo built for your business.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>AI Review Assistant</title>
 <style>
-  :root { --bg:#f5f2eb; --ink:#14171f; --muted:#5b6070; --card:#ffffff; --line:#e4dfd3; --accent:#3E6AEF; }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  body { background:var(--bg); color:var(--ink); font-family:Inter,system-ui,sans-serif; line-height:1.5; }
-  .wrap { max-width:960px; margin:0 auto; padding:24px 16px 40px; display:grid; gap:20px; grid-template-columns:1fr; grid-template-areas:'hero' 'call' 'steps'; }
-  .hero { grid-area:hero; } .steps { grid-area:steps; } .panel { grid-area:call; }
-  @media (min-width:860px){ .wrap { grid-template-columns:1fr 420px; grid-template-areas:'hero call' 'steps call'; align-items:start; gap:8px 40px; padding-top:72px; } #retell { height:560px !important; } }
-  .badge { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:#0a7a3e; background:#e3f5ea; border-radius:999px; padding:6px 12px; }
-  .dot { width:8px; height:8px; border-radius:50%; background:#16a34a; animation:p 1.6s infinite; }
-  @keyframes p { 50% { opacity:.3; } }
-  .for { font-size:14px; font-weight:600; color:var(--muted); margin-top:14px; }
-  h1 { font-size:clamp(28px,5vw,44px); line-height:1.1; letter-spacing:-.02em; margin:6px 0 8px; }
-  .sub { color:var(--muted); font-size:17px; max-width:48ch; }
-  ol { list-style:none; margin-top:8px; display:grid; gap:14px; counter-reset:s; }
-  li { counter-increment:s; display:grid; grid-template-columns:32px 1fr; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
-  li::before { content:counter(s); width:32px; height:32px; border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center; font-weight:600; font-size:14px; }
-  li b { display:block; }
-  li span { color:var(--muted); font-size:15px; }
-  .tries { margin-top:20px; font-size:15px; color:var(--muted); }
-  .tries code { font-family:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:2px 8px; display:inline-block; margin:4px 4px 0 0; color:var(--ink); }
-  .panel { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:8px; box-shadow:0 10px 30px rgba(20,23,31,.06); }
-  .note { font-size:13px; color:var(--muted); text-align:center; margin-top:10px; }
-  #retell { width:100%; max-width:420px; height:420px; margin:0 auto; }
-  .ended-box { display:none; padding:48px 24px; text-align:center; }
-  .ended-box b { display:block; font-size:22px; margin-bottom:8px; }
-  .ended-box span { color:var(--muted); font-size:16px; }
-  html.ended #retell, html.ended .panel .note, html.ended .tries { display:none; }
-  html.ended .ended-box { display:block; }
-  html.ended .badge { color:var(--muted); background:var(--line); }
-  html.ended .dot { display:none; }
-</style>
-<script>
-/* Demo limits (Nick, 2026-11-26): open for 7 days, 3 call/chat starts per browser. */
-(function () {
-  var EXPIRES = Date.parse("2099-12-31T00:00:00Z"), KEY = "sam_tries_reviews", MAX = 3;
-  var MSG_EXPIRED = ["This demo has expired.", "Message me on Upwork and I'll set up a fresh one for you."];
-  var MSG_USED = ["You've used all 3 tries of this demo.", "Message me on Upwork to see it live on your own leads."];
-  function used() { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } }
-  function bump() { try { localStorage.setItem(KEY, used() + 1); } catch (e) {} }
-  function end(m) {
-    document.documentElement.classList.add("ended");
-    var go = function () {
-      var b = document.getElementById("ended-msg");
-      if (b) b.innerHTML = "<b>" + m[0] + "</b><span>" + m[1] + "</span>";
-      var s = document.querySelector(".badge"); if (s) s.lastChild.textContent = " Demo closed";
-    };
-    document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go();
+  :root { --bg:#f6f5f2; --card:#ffffff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e4e2dc;
+          --them:#e9e9ee; --us:#2f6df6; --usink:#fff; --accent:#2f6df6; --note:#fff7e0; --noteline:#f0d98a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#121214; --card:#1c1c1f; --ink:#f2f2f4; --muted:#a0a0a8; --line:#2c2c31;
+            --them:#2a2a30; --us:#3b7bff; --usink:#fff; --accent:#5b8fff; --note:#2b2615; --noteline:#5c4f1f; }
   }
-  var blocked = Date.now() >= EXPIRES ? MSG_EXPIRED : (used() >= MAX ? MSG_USED : null);
-  window.__samOpen = !blocked;
-  if (blocked) { end(blocked); return; }
-  /* Count each new call or chat the widget starts; refuse once the tries are used up. */
-  var realFetch = window.fetch.bind(window);
-  window.fetch = function (input, init) {
-    var url = typeof input === "string" ? input : (input && input.url) || "";
-    if (/create-web-call|\/create-chat(?![-\w])/.test(url)) {
-      if (Date.now() >= EXPIRES) { end(MSG_EXPIRED); return Promise.reject(new Error("demo expired")); }
-      if (used() >= MAX) { end(MSG_USED); return Promise.reject(new Error("demo tries used")); }
-      bump();
-    }
-    return realFetch(input, init);
-  };
-})();
-</script>
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width:560px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:26px; line-height:1.2; margin:8px 0 8px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .steps { display:grid; gap:8px; margin:0 0 20px; padding:0; list-style:none; }
+  .steps li { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-size:15px; }
+  .steps b { display:block; }
+  .phone { background:var(--card); border:1px solid var(--line); border-radius:20px; overflow:hidden; }
+  .bar { padding:12px 16px; border-bottom:1px solid var(--line); font-weight:600; display:flex; justify-content:space-between; }
+  .bar span { color:var(--muted); font-weight:400; font-size:14px; }
+  .thread { padding:16px; min-height:260px; display:flex; flex-direction:column; gap:8px; }
+  .msg { max-width:82%; padding:9px 13px; border-radius:18px; white-space:pre-line; animation:pop .2s ease-out; }
+  .them { align-self:flex-start; background:var(--them); border-bottom-left-radius:6px; }
+  .us { align-self:flex-end; background:var(--us); color:var(--usink); border-bottom-right-radius:6px; }
+  .alert { align-self:stretch; background:var(--note); border:1px solid var(--noteline); border-radius:12px; padding:9px 12px; font-size:14px; }
+  .typing { align-self:flex-start; color:var(--muted); font-size:14px; }
+  .lnk { text-decoration:underline; }
+  @keyframes pop { from { transform:translateY(4px); opacity:0 } to { transform:none; opacity:1 } }
+  .replies { display:flex; flex-wrap:wrap; gap:8px; padding:0 16px 16px; }
+  .replies button, .start { font:inherit; border:1px solid var(--accent); color:var(--accent); background:transparent; border-radius:999px; padding:8px 14px; cursor:pointer; }
+  .replies button:hover { background:var(--accent); color:#fff; }
+  .start { background:var(--accent); color:#fff; font-weight:600; padding:12px 20px; }
+  .center { text-align:center; padding:24px 16px; }
+  .out { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-top:16px; }
+  .note { color:var(--muted); font-size:13px; margin-top:12px; text-align:center; }
+</style>
 </head>
 <body>
-<main class="wrap">
-  <section class="hero">
-    <span class="badge"><span class="dot"></span> Live now · 24/7</span>
-    <p class="for">Built for your business</p>
-    <h1>Meet Sam, your business's AI review assistant.</h1>
-    <p class="sub">Sam texts every customer after their visit, sends happy ones to your Google page, flags unhappy ones to you first, and turns 5-star customers into referrals. Try it as one of your customers. Two minutes, no sign-up.</p>
-  </section>
-  <section class="steps">
-    <ol>
-      <li><div><b>Start the chat</b><span>Type a reply, just like you would to a text message.</span></div></li>
-      <li><div><b>Be a customer</b><span>You visited last week. Sam texts you to ask how it went.</span></div></li>
-      <li><div><b>Let Sam book you</b><span>Ask questions, push back, say you're busy. Sam handles it like your best setter.</span></div></li>
-    </ol>
-    <p class="tries">Things to try:<br>
-      <code>"5"</code><code>"3, the wait was too long"</code><code>"who is this?"</code><code>"stop"</code><code>Interrupt it mid-sentence</code>
-    </p>
-  </section>
-  <section class="panel">
-    <div id="retell"
-      data-retell-widget="true"
-      data-public-key="public_key_3481666dc893daca3e68d"
-      data-agent-id="agent_6a4a7b958a46ba83ae14fd3d6a"
-      data-title="Sam · your business"
-      data-bot-name="Sam"
-      data-color="#14171f"></div>
-    <div class="ended-box" id="ended-msg"></div>
-    <p class="note">Demo only. Prices and details are examples. Text chat demo.</p>
-  </section>
-</main>
+<div class="wrap">
+  <h1>Your AI review assistant</h1>
+  <p class="sub">It texts every customer after their visit, sends happy ones to your Google page, flags unhappy ones to you first, and turns 5-star customers into referrals. Try it as one of your customers. One minute, no sign-up.</p>
+  <ol class="steps">
+    <li><b>1. Start the demo</b>You're a customer who visited last week.</li>
+    <li><b>2. Reply with a rating</b>Try a 5 first, then run it again with a 3.</li>
+  </ol>
+
+  <div class="phone">
+    <div class="bar">Your business <span>Text message</span></div>
+    <div class="thread" id="thread">
+      <div class="center" id="startBox"><button class="start" id="startBtn">Start the demo</button></div>
+    </div>
+    <div class="replies" id="replies"></div>
+  </div>
+
+  <div class="out" id="out" hidden></div>
+  <p class="note" id="note"></p>
+</div>
+
 <script>
-  if (window.__samOpen) {
-    var s = document.createElement("script");
-    s.src = "https://dashboard.retellai.com/retell-widget-embed.js";
-    document.body.appendChild(s);
+(function () {
+  var MAX_RUNS = 3, KEY = 'reviews_demo_runs_v1';
+  var OFFER = '$50 gift card', REF = 'free passes', BIZ = 'your business';
+  var thread = document.getElementById('thread'), replies = document.getElementById('replies');
+  var out = document.getElementById('out'), note = document.getElementById('note');
+
+  function runs() { try { return parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch (e) { return 0; } }
+  function addRun() { try { localStorage.setItem(KEY, String(runs() + 1)); } catch (e) {} }
+  function showNote() {
+    var left = Math.max(0, MAX_RUNS - runs());
+    note.textContent = left > 0 ? left + ' demo run' + (left === 1 ? '' : 's') + ' left on this device.' : '';
   }
+
+  function bubble(cls, text) {
+    var d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text;
+    thread.appendChild(d); d.scrollIntoView({ block: 'nearest' }); return d;
+  }
+  function alertCard(text) {
+    var d = document.createElement('div'); d.className = 'alert'; d.textContent = text; thread.appendChild(d);
+  }
+  function say(text, then, delay) {
+    var t = document.createElement('div'); t.className = 'typing'; t.textContent = BIZ + ' is typing…';
+    thread.appendChild(t);
+    setTimeout(function () { t.remove(); bubble('them', text); if (then) then(); }, delay || 900);
+  }
+  function choices(list) {
+    replies.innerHTML = '';
+    list.forEach(function (c) {
+      var b = document.createElement('button'); b.textContent = c[0];
+      b.onclick = function () { replies.innerHTML = ''; bubble('us', c[0]); setTimeout(c[1], 300); };
+      replies.appendChild(b);
+    });
+  }
+
+  var ASK = 'Hi! Thanks for stopping by last week! We wanted to see if you\'d be interested in a chance to win a ' + OFFER +
+            '? If so, just let us know how your experience was on a scale of 1 - 5? (5 = Great, 1 = Bad).\n- ' + BIZ + '\n\nReply stop to opt out.';
+  var NUDGE = 'Just tell us your experience on a scale of 1 - 5 (5 = Great, 1 = Bad).\n- ' + BIZ;
+
+  function ratingChoices() {
+    choices([['5', happy], ['4', unhappy], ['3', unhappy], ['1', unhappy], ['Who is this?', who], ['STOP', stop]]);
+  }
+  function happy() {
+    say('Thanks! It would mean a lot if you could click the link below and leave us a review!\n\nGoogle: [your Google review link]\n\nIt only takes 30 seconds to share why we earned your 5!', function () {
+      say('Also, we have a couple of ' + REF + ' for friends or family members to claim. All you have to do is share this link below so they can claim theirs!\n\n[your referral link]\n\nEach person you have fill out this form, we will add your name into the raffle 10 additional times!', function () {
+        alertCard('Owner alert: 5-star reply. Google review link and referral offer sent.');
+        finish();
+      }, 1600);
+    });
+  }
+  function unhappy() {
+    say('Thank you for your response! Providing the best experience and top-notch customer service is our priority.\n\nCould you share a bit more about how we can improve or what would help bring your experience up to a 5?', function () {
+      choices([['The wait was too long', sorry], ['It cost more than I expected', sorry], ['The staff seemed rushed', sorry]]);
+    });
+  }
+  function sorry() {
+    say('Thank you for letting us know. The owner will personally reach out to you to make this right.', function () {
+      alertCard('Owner alert: low rating with feedback. Call this customer today, before they post anywhere.');
+      finish();
+    });
+  }
+  function who() {
+    say('It\'s ' + BIZ + '! You visited us last week. ' + NUDGE, ratingChoices);
+  }
+  function stop() {
+    say('You\'re unsubscribed. Sorry to bother you!', finish);
+  }
+
+  function finish() {
+    out.hidden = false;
+    out.innerHTML = '<b>That\'s the demo.</b><p>For your business, it texts every customer about a week after their visit, sends happy ones straight to your Google page, flags unhappy ones to you before they post anywhere, and turns your 5-star customers into referrals. It runs every day without anyone on your team touching it.</p>' +
+      '<p>Want this live for your business? Reply <b>"hi"</b> on Upwork and we\'ll set up a quick call.</p>';
+    if (runs() < MAX_RUNS) {
+      var again = document.createElement('button'); again.className = 'start'; again.textContent = 'Try another rating';
+      again.onclick = start; replies.innerHTML = ''; replies.appendChild(again);
+    }
+    showNote();
+  }
+
+  function capped() {
+    thread.innerHTML = '<div class="center">You\'ve used all ' + MAX_RUNS + ' demo runs on this device.<br>Reply <b>"hi"</b> on Upwork and we\'ll show you the full system on a call.</div>';
+    replies.innerHTML = ''; note.textContent = '';
+  }
+
+  function start() {
+    if (runs() >= MAX_RUNS) { capped(); return; }
+    addRun(); out.hidden = true; replies.innerHTML = ''; thread.innerHTML = '';
+    showNote();
+    say(ASK, ratingChoices, 700);
+  }
+
+  document.getElementById('startBtn').onclick = start;
+  if (runs() >= MAX_RUNS) capped(); else showNote();
+})();
 </script>
 </body>
 </html>
