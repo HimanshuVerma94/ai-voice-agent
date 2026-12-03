@@ -42,9 +42,9 @@
 <script>
 /* Demo limits (Nick, 2026-11-26): open for 7 days, 3 call/chat starts per browser. */
 (function () {
-  var EXPIRES = Date.parse("2026-12-10T00:00:00Z"), KEY = "sam_tries_mcguckin-furniture-439040", MAX = 3;
+  var EXPIRES = Date.parse("2026-12-10T00:00:00Z"), KEY = "tries6_mcguckin-furniture-439040", MAX = 6;
   var MSG_EXPIRED = ["This demo has expired.", "Message me on Upwork and I'll set up a fresh one for you."];
-  var MSG_USED = ["You've used all 3 tries of this demo.", "Message me on Upwork to see it live on your own leads."];
+  var MSG_USED = ["You've used all 6 tries of this demo.", "Message me on Upwork to see it live on your own leads."];
   function used() { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } }
   function bump() { try { localStorage.setItem(KEY, used() + 1); } catch (e) {} }
   function end(m) {
@@ -78,14 +78,14 @@
   <section class="hero">
     <span class="badge"><span class="dot"></span> Live now · 24/7</span>
     <p class="for">Built for McGuckin Furniture</p>
-    <h1>Meet Sam, McGuckin Furniture's AI appointment setter.</h1>
-    <p class="sub">Sam calls every new lead within 60 seconds, answers their questions and books the showroom visit. Try it as one of your leads. Two minutes, no sign-up.</p>
+    <h1>Meet Laura, McGuckin Furniture's AI appointment setter.</h1>
+    <p class="sub">Laura calls every new lead within 60 seconds, answers their questions and books the showroom visit. Try it as one of your leads. Two minutes, no sign-up.</p>
   </section>
   <section class="steps">
     <ol>
       <li><div><b>Press the call button</b><span>Allow the microphone when your browser asks.</span></div></li>
       <li><div><b>Be a new lead</b><span>You just asked McGuckin Furniture about a made to measure sofa from the enquiry form on our website.</span></div></li>
-      <li><div><b>Let Sam book you</b><span>Ask questions, push back, say you're busy. Sam handles it like your best setter.</span></div></li>
+      <li><div><b>Let Laura book you</b><span>Ask questions, push back, say you're busy. Laura handles it like your best setter.</span></div></li>
     </ol>
     <p class="tries">Things to try:<br>
       <code>"I'm just looking for now"</code><code>"How much is a sofa?"</code><code>"How long does it take to make?"</code><code>"Can you not just send me some fabric samples?"</code><code>Interrupt it mid-sentence</code>
@@ -96,8 +96,8 @@
       data-retell-widget="true"
       data-voice-public-key="public_key_3481666dc893daca3e68d"
       data-voice-agent-id="agent_63f763a6fd1e0dbc13eb83d152"
-      data-title="Sam · McGuckin Furniture"
-      data-bot-name="Sam"
+      data-title="Laura · McGuckin Furniture"
+      data-bot-name="Laura"
       data-color="#14171f"></div>
     <div class="ended-box" id="ended-msg"></div>
     <p class="note">Demo only. Prices and details are examples. Calls end after 3 minutes. Open for 7 days.</p>
