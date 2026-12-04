@@ -29,6 +29,8 @@
   .avatar.talk { animation:t 1s infinite; } @keyframes t { 50% { transform:scale(1.08); } }
   .status { color:var(--muted); font-size:15px; min-height:24px; margin-bottom:14px; }
   button { font:inherit; font-weight:600; font-size:17px; border:0; border-radius:999px; padding:14px 28px; cursor:pointer; background:var(--accent); color:#fff; width:100%; }
+  .fb { display:block; text-align:center; font-weight:600; font-size:16px; border:2px solid var(--accent); color:var(--accent); border-radius:999px; padding:12px 20px; text-decoration:none; }
+  .fb:hover { background:var(--accent); color:#fff; }
   button.end { background:var(--warn); } button:disabled { opacity:.5; cursor:default; }
   .small { font-size:13px; color:var(--muted); margin-top:10px; }
   .nums { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:6px; }
@@ -64,6 +66,12 @@
       <div class="status" id="st">Ready when you are.</div>
       <button id="btn">Call Julie</button>
       <p class="small">Calls end after 6 minutes. No recordings or transcripts are stored.</p>
+    </section>
+
+    <section class="card">
+      <h2>Tell us what to fix</h2>
+      <p class="small" style="margin:0 0 14px">After each call, add one line per thing: what you said, what Julie did, and what she should do instead. We fix it and mark it in the sheet.</p>
+      <a class="fb" href="https://docs.google.com/spreadsheets/d/1ITf3GldYsfLck44g0ylD1bWs7jWT04vkYrY3yDq7zpo/edit#gid=1982250919" target="_blank" rel="noopener">Open feedback sheet</a>
     </section>
 
     <section class="card">
