@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Test Julie · Wishbone Athletics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f5f2eb; --ink:#14171f; --muted:#5b6070; --card:#fff; --line:#e4dfd3; --accent:#0f766e; --warn:#c2410c; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--ink); font-family:Inter,system-ui,sans-serif; line-height:1.5; }
+  .wrap { max-width:980px; margin:0 auto; padding:28px 16px 48px; display:grid; gap:20px; grid-template-columns:1fr; }
+  @media (min-width:880px){ .wrap { grid-template-columns:1fr 400px; align-items:start; gap:24px 40px; padding-top:64px; } .side { grid-row:1 / span 3; grid-column:2; } }
+  .badge { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:#0a7a3e; background:#e3f5ea; border-radius:999px; padding:6px 12px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:#16a34a; animation:p 1.6s infinite; } @keyframes p { 50% { opacity:.3; } }
+  h1 { font-size:clamp(28px,5vw,42px); line-height:1.1; letter-spacing:-.02em; margin:10px 0 8px; }
+  h2 { font-size:18px; margin-bottom:10px; }
+  .sub { color:var(--muted); font-size:17px; max-width:52ch; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px; }
+  ol { list-style:none; display:grid; gap:12px; counter-reset:s; }
+  li { counter-increment:s; display:grid; grid-template-columns:30px 1fr; gap:12px; }
+  li::before { content:counter(s); width:30px; height:30px; border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center; font-weight:600; font-size:14px; }
+  li b { display:block; } li span { color:var(--muted); font-size:15px; }
+  .tries code { font-family:inherit; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:3px 9px; display:inline-block; margin:6px 6px 0 0; font-size:14px; }
+  .call { text-align:center; }
+  .avatar { width:88px; height:88px; border-radius:50%; margin:8px auto 10px; background:var(--accent); color:#fff; display:grid; place-items:center; font-size:34px; font-weight:700; transition:transform .2s; }
+  .avatar.talk { animation:t 1s infinite; } @keyframes t { 50% { transform:scale(1.08); } }
+  .status { color:var(--muted); font-size:15px; min-height:24px; margin-bottom:14px; }
+  button { font:inherit; font-weight:600; font-size:17px; border:0; border-radius:999px; padding:14px 28px; cursor:pointer; background:var(--accent); color:#fff; width:100%; }
+  button.end { background:var(--warn); } button:disabled { opacity:.5; cursor:default; }
+  .small { font-size:13px; color:var(--muted); margin-top:10px; }
+  .nums { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:6px; }
+  .num { font-size:28px; font-weight:700; font-variant-numeric:tabular-nums; } .lbl { font-size:13px; color:var(--muted); }
+  .track { height:12px; background:var(--line); border-radius:99px; overflow:hidden; margin:14px 0 8px; }
+  .fill { height:100%; width:0; background:var(--accent); transition:width .6s; }
+  .ours { border-top:1px dashed var(--line); margin-top:14px; padding-top:12px; font-size:14px; color:var(--muted); }
+  .ours b { color:var(--ink); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section>
+    <span class="badge"><span class="dot"></span> Version 1 · ready to test</span>
+    <h1>Talk to Julie, your AI setter</h1>
+    <p class="sub">This is the first version of Julie for Wishbone Athletics. Call her from your browser, act like a new lead, and try to break her. Tell us anything that sounds wrong and we'll fix it.</p>
+  </section>
+
+  <section class="card">
+    <h2>How to test</h2>
+    <ol>
+      <li><div><b>Press "Call Julie"</b><span>Allow the microphone when your browser asks. Headphones help.</span></div></li>
+      <li><div><b>Be a new lead</b><span>Julie thinks she is calling Michael, who asked about knee pain on your Facebook ad. Be Michael, or anyone you like.</span></div></li>
+      <li><div><b>Let her book you</b><span>She offers real open times by your clinic rules. In this test nothing is booked in any calendar.</span></div></li>
+    </ol>
+    <p class="tries" style="margin-top:16px;color:var(--muted);font-size:15px">Things to try:<br>
+      <code>"$120 just to get assessed?"</code><code>"Do you direct bill Sun Life?"</code><code>"It's from a car accident"</code><code>"Can you fix my knee?"</code><code>"Are you a real person?"</code><code>"I'll see my doctor first"</code><code>"Take me off your list"</code><code>Interrupt her mid-sentence</code>
+    </p>
+  </section>
+
+  <aside class="side" style="display:grid;gap:20px">
+    <section class="card call">
+      <div class="avatar" id="av">J</div>
+      <b>Julie · Wishbone Athletics</b>
+      <div class="status" id="st">Ready when you are.</div>
+      <button id="btn">Call Julie</button>
+      <p class="small">Calls end after 6 minutes. No recordings or transcripts are stored.</p>
+    </section>
+
+    <section class="card">
+      <h2>Your call minutes</h2>
+      <div class="nums">
+        <div><div class="num" id="used">–</div><div class="lbl">Used</div></div>
+        <div><div class="num" id="left">–</div><div class="lbl">Left</div></div>
+        <div><div class="num">500</div><div class="lbl">Included</div></div>
+      </div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <p class="small" style="margin-top:0">Your plan includes <b>500 call minutes</b>. Your test calls on this page count toward them, from today. <span id="calls"></span></p>
+      <div class="ours">Our own testing before we sent you this page: <b id="ours">–</b> — <b>not counted</b>.</div>
+      <p class="small" id="upd"></p>
+    </section>
+  </aside>
+</main>
+
+<script type="module">
+  import { RetellWebClient } from "https://cdn.jsdelivr.net/npm/retell-client-js-sdk@3.0.4/+esm";
+  const API = "https://wishbone-julie.promptshift-setter.workers.dev/client-test", K = "ebvJ2GZXx48ELJLCttOOffMB";
+  const btn = document.getElementById("btn"), st = document.getElementById("st"), av = document.getElementById("av");
+  const client = new RetellWebClient();
+  let live = false;
+  const set = (t) => st.textContent = t;
+  client.on("call_started", () => { live = true; set("Connected. Say hello."); btn.textContent = "End call"; btn.className = "end"; btn.disabled = false; });
+  client.on("agent_start_talking", () => av.classList.add("talk"));
+  client.on("agent_stop_talking", () => av.classList.remove("talk"));
+  client.on("call_ended", () => { live = false; av.classList.remove("talk"); set("Call ended. Thanks for testing!"); btn.textContent = "Call Julie again"; btn.className = ""; btn.disabled = false; setTimeout(usage, 4000); setTimeout(usage, 70000); });
+  client.on("error", (e) => { live = false; set("Something went wrong. Please try again."); btn.textContent = "Call Julie"; btn.className = ""; btn.disabled = false; console.error(e); });
+  btn.onclick = async () => {
+    if (live) { client.stopCall(); return; }
+    btn.disabled = true; set("Connecting…");
+    try {
+      const r = await fetch(API + "/web-call?k=" + K, { method: "POST" });
+      const c = await r.json();
+      if (!c.access_token) { set(c.error || "Could not start the call."); btn.disabled = false; return; }
+      await client.startCall({ accessToken: c.access_token, callId: c.call_id, transport: c.transport, url: c.url, iceServers: c.ice_servers, baseURL: "https://api.retellai.com" });
+    } catch (e) { console.error(e); set("Could not start the call. Check your microphone and try again."); btn.disabled = false; }
+  };
+  async function usage() {
+    try {
+      const u = await (await fetch(API + "/usage?k=" + K)).json();
+      document.getElementById("used").textContent = u.used.toFixed(1);
+      document.getElementById("left").textContent = u.left.toFixed(1);
+      const pct = Math.min(100, u.used / u.included * 100), f = document.getElementById("fill");
+      f.style.width = pct + "%"; f.style.background = pct >= 80 ? "var(--warn)" : "var(--accent)";
+      document.getElementById("calls").textContent = u.calls + (u.calls === 1 ? " call" : " calls") + " so far.";
+      document.getElementById("ours").textContent = u.ours_min.toFixed(1) + " min (" + u.ours_calls + (u.ours_calls === 1 ? " call" : " calls") + ")";
+      document.getElementById("upd").textContent = "Updated " + new Date(u.at).toLocaleString();
+    } catch (e) { console.error(e); }
+  }
+  usage(); setInterval(usage, 60000);
+</script>
+</body>
+</html>
