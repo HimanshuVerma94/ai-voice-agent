@@ -97,7 +97,8 @@
     if (live) { client.stopCall(); return; }
     btn.disabled = true; set("Connecting…");
     try {
-      const r = await fetch(API + "/web-call?k=" + K, { method: "POST" });
+      const team = new URLSearchParams(location.hash.slice(1)).get("team");
+      const r = await fetch(API + "/web-call?k=" + K + (team ? "&team=" + encodeURIComponent(team) : ""), { method: "POST" });
       const c = await r.json();
       if (!c.access_token) { set(c.error || "Could not start the call."); btn.disabled = false; return; }
       await client.startCall({ accessToken: c.access_token, callId: c.call_id, transport: c.transport, url: c.url, iceServers: c.ice_servers, baseURL: "https://api.retellai.com" });
