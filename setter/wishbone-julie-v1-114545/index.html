@@ -35,8 +35,6 @@
   .num { font-size:28px; font-weight:700; font-variant-numeric:tabular-nums; } .lbl { font-size:13px; color:var(--muted); }
   .track { height:12px; background:var(--line); border-radius:99px; overflow:hidden; margin:14px 0 8px; }
   .fill { height:100%; width:0; background:var(--accent); transition:width .6s; }
-  .ours { border-top:1px dashed var(--line); margin-top:14px; padding-top:12px; font-size:14px; color:var(--muted); }
-  .ours b { color:var(--ink); }
 </style>
 </head>
 <body>
@@ -69,15 +67,15 @@
     </section>
 
     <section class="card">
-      <h2>Your call minutes</h2>
+      <h2>Test minutes</h2>
       <div class="nums">
         <div><div class="num" id="used">–</div><div class="lbl">Used</div></div>
         <div><div class="num" id="left">–</div><div class="lbl">Left</div></div>
-        <div><div class="num">500</div><div class="lbl">Included</div></div>
+        <div><div class="num" id="budget">100</div><div class="lbl">Test budget</div></div>
       </div>
       <div class="track"><div class="fill" id="fill"></div></div>
-      <p class="small" style="margin-top:0">Your plan includes <b>500 call minutes</b>. Your test calls on this page count toward them, from today. <span id="calls"></span></p>
-      <div class="ours">Our own testing before we sent you this page: <b id="ours">–</b> — <b>not counted</b>.</div>
+      <p class="small" style="margin-top:0">You have 100 minutes to test Julie before she goes live. <span id="calls"></span></p>
+      <p class="small">Note: your included plan minutes start once Julie is live on your real leads.</p>
       <p class="small" id="upd"></p>
     </section>
   </aside>
@@ -108,12 +106,12 @@
   async function usage() {
     try {
       const u = await (await fetch(API + "/usage?k=" + K)).json();
-      document.getElementById("used").textContent = u.used.toFixed(1);
-      document.getElementById("left").textContent = u.left.toFixed(1);
-      const pct = Math.min(100, u.used / u.included * 100), f = document.getElementById("fill");
+      document.getElementById("used").textContent = u.test_used.toFixed(1);
+      document.getElementById("left").textContent = u.test_left.toFixed(1);
+      document.getElementById("budget").textContent = u.test_budget;
+      const pct = Math.min(100, u.test_used / u.test_budget * 100), f = document.getElementById("fill");
       f.style.width = pct + "%"; f.style.background = pct >= 80 ? "var(--warn)" : "var(--accent)";
-      document.getElementById("calls").textContent = u.calls + (u.calls === 1 ? " call" : " calls") + " so far.";
-      document.getElementById("ours").textContent = u.ours_min.toFixed(1) + " min (" + u.ours_calls + (u.ours_calls === 1 ? " call" : " calls") + ")";
+      document.getElementById("calls").textContent = u.test_calls + (u.test_calls === 1 ? " test call" : " test calls") + " so far.";
       document.getElementById("upd").textContent = "Updated " + new Date(u.at).toLocaleString();
     } catch (e) { console.error(e); }
   }
