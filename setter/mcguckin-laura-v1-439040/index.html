@@ -52,11 +52,11 @@
     <ol>
       <li><div><b>Pick a test lead, then press "Call Laura"</b><span>Allow the microphone when your browser asks. Headphones help.</span></div></li>
       <li><div><b>Be the customer</b><span>Laura rings you as if you had just enquired through your ad. She answers your questions, then offers a visit.</span></div></li>
-      <li><div><b>Let her book you</b><span>She offers times from Monday 4 January, inside your Part 4 hours, office hours first. These are sample times by your rules. Nothing is booked in Sam or Calendly in this test.</span></div></li>
+      <li><div><b>Let her offer you a visit</b><span>She offers sample times from Monday 4 January, inside your Part 4 hours, office hours first. Nothing is booked in this test.</span></div></li>
     </ol>
     <p class="tries" style="margin-top:16px;color:var(--muted);font-size:15px">Things to try:<br>
       <code>"Where's the showroom?"</code><code>"How much is a sofa?"</code><code>"Can I come in before January?"</code><code>"Wednesday evening?"</code><code>"Can you send me fabric samples?"</code><code>"Do you do finance?"</code><code>"Is there a guarantee?"</code><code>"I'll know my schedule tomorrow"</code><code>"Are you an AI?"</code><code>"Don't call me again"</code><code>Interrupt her mid-sentence</code></p>
-    <p class="small" style="margin-top:10px">The full list is in the Feedback v1 tab, tests F1 to F23. For F13 pick "Already booked", for F15 pick "Booking system fails". F16 (Sam update fails) is tested in stage two, once Sam is connected.
+    <p class="small" style="margin-top:10px">This round tests how Laura talks. The full list of tests is in the Feedback v1 tab. Connections to Sam, the BT number and booking come in stage two.
     </p>
   </section>
 
@@ -73,8 +73,6 @@
           <option value="chair">Asked about a chair</option>
           <option value="recover">Asked about recovering</option>
           <option value="blank">Form left blank ("about furniture")</option>
-          <option value="booked">Already booked (test F13)</option>
-          <option value="bookfail">Booking system fails (test F15)</option>
         </select></label>
       </div>
       <div class="status" id="st">Ready when you are.</div>
@@ -89,16 +87,15 @@
     </section>
 
     <section class="card">
-      <h2>Test minutes</h2>
+      <h2>Minutes used</h2>
       <div class="nums">
         <div><div class="num" id="used">–</div><div class="lbl">Used</div></div>
-        <div><div class="num" id="left">–</div><div class="lbl">Left</div></div>
-        <div><div class="num" id="budget">50</div><div class="lbl">Test budget</div></div>
+        <div><div class="num" id="left">–</div><div class="lbl">Left of 300</div></div>
+        <div><div class="num">30</div><div class="lbl">Suggested for round 1</div></div>
       </div>
       <div class="track"><div class="fill" id="fill"></div></div>
-      <p class="small" style="margin-top:0">You have 50 minutes to test Laura before she goes live. <span id="calls"></span></p>
-      <p class="small">These test minutes are separate. Your 300 trial minutes only start when Laura calls real leads.</p>
-      <p class="small" id="upd"></p>
+      <p class="small" style="margin-top:0">Test calls count towards your 300 trial minutes. We suggest 20 to 30 minutes for this first round. <span id="calls"></span></p>
+            <p class="small" id="upd"></p>
     </section>
   </aside>
 </main>
@@ -131,9 +128,8 @@
       const u = await (await fetch(API + "/usage?k=" + K)).json();
       document.getElementById("used").textContent = u.test_used.toFixed(1);
       document.getElementById("left").textContent = u.test_left.toFixed(1);
-      document.getElementById("budget").textContent = u.test_budget;
-      const pct = Math.min(100, u.test_used / u.test_budget * 100), f = document.getElementById("fill");
-      f.style.width = pct + "%"; f.style.background = pct >= 80 ? "var(--warn)" : "var(--accent)";
+      const pct = Math.min(100, u.test_used / 30 * 100), f = document.getElementById("fill");
+      f.style.width = pct + "%"; f.style.background = u.test_used >= 30 ? "var(--warn)" : "var(--accent)";
       document.getElementById("calls").textContent = u.test_calls + (u.test_calls === 1 ? " test call" : " test calls") + " so far.";
       document.getElementById("upd").textContent = "Updated " + new Date(u.at).toLocaleString();
     } catch (e) { console.error(e); }
