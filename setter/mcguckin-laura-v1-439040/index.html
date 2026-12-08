@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Test Laura · McGuckin Furniture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f5f2eb; --ink:#14171f; --muted:#5b6070; --card:#fff; --line:#e4dfd3; --accent:#7a4a2a; --warn:#c2410c; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--ink); font-family:Inter,system-ui,sans-serif; line-height:1.5; }
+  .wrap { max-width:980px; margin:0 auto; padding:28px 16px 48px; display:grid; gap:20px; grid-template-columns:1fr; }
+  @media (min-width:880px){ .wrap { grid-template-columns:1fr 400px; align-items:start; gap:24px 40px; padding-top:64px; } .side { grid-row:1 / span 3; grid-column:2; } }
+  .badge { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:#0a7a3e; background:#e3f5ea; border-radius:999px; padding:6px 12px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:#16a34a; animation:p 1.6s infinite; } @keyframes p { 50% { opacity:.3; } }
+  h1 { font-size:clamp(28px,5vw,42px); line-height:1.1; letter-spacing:-.02em; margin:10px 0 8px; }
+  h2 { font-size:18px; margin-bottom:10px; }
+  .sub { color:var(--muted); font-size:17px; max-width:52ch; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px; }
+  ol { list-style:none; display:grid; gap:12px; counter-reset:s; }
+  li { counter-increment:s; display:grid; grid-template-columns:30px 1fr; gap:12px; }
+  li::before { content:counter(s); width:30px; height:30px; border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center; font-weight:600; font-size:14px; }
+  li b { display:block; } li span { color:var(--muted); font-size:15px; }
+  .tries code { font-family:inherit; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:3px 9px; display:inline-block; margin:6px 6px 0 0; font-size:14px; }
+  .call { text-align:center; }
+  .avatar { width:88px; height:88px; border-radius:50%; margin:8px auto 10px; background:var(--accent); color:#fff; display:grid; place-items:center; font-size:34px; font-weight:700; transition:transform .2s; }
+  .avatar.talk { animation:t 1s infinite; } @keyframes t { 50% { transform:scale(1.08); } }
+  .status { color:var(--muted); font-size:15px; min-height:24px; margin-bottom:14px; }
+  button { font:inherit; font-weight:600; font-size:17px; border:0; border-radius:999px; padding:14px 28px; cursor:pointer; background:var(--accent); color:#fff; width:100%; }
+  .fb { display:block; text-align:center; font-weight:600; font-size:16px; border:2px solid var(--accent); color:var(--accent); border-radius:999px; padding:12px 20px; text-decoration:none; }
+  .fb:hover { background:var(--accent); color:#fff; }
+  button.end { background:var(--warn); } button:disabled { opacity:.5; cursor:default; }
+  .small { font-size:13px; color:var(--muted); margin-top:10px; }
+  .nums { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:6px; }
+  .num { font-size:28px; font-weight:700; font-variant-numeric:tabular-nums; } .lbl { font-size:13px; color:var(--muted); }
+  .track { height:12px; background:var(--line); border-radius:99px; overflow:hidden; margin:14px 0 8px; }
+  .fill { height:100%; width:0; background:var(--accent); transition:width .6s; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section>
+    <span class="badge"><span class="dot"></span> Version 1 · ready to test</span>
+    <h1>Talk to Laura</h1>
+    <p class="sub">This is the first version of Laura for McGuckin Furniture, built from your brief and your onboarding sheet. Call her from your browser, act like a new ad lead, and try to break her. Note anything that sounds wrong in the Feedback v1 tab and we'll fix it.</p>
+  </section>
+
+  <section class="card">
+    <h2>How to test</h2>
+    <ol>
+      <li><div><b>Pick a test lead, then press "Call Laura"</b><span>Allow the microphone when your browser asks. Headphones help.</span></div></li>
+      <li><div><b>Be the customer</b><span>Laura rings you as if you had just enquired through your ad. She answers your questions, then offers a visit.</span></div></li>
+      <li><div><b>Let her book you</b><span>She offers times from Monday 4 January, inside your Part 4 hours, office hours first. These are sample times by your rules. Nothing is booked in Sam or Calendly in this test.</span></div></li>
+    </ol>
+    <p class="tries" style="margin-top:16px;color:var(--muted);font-size:15px">Things to try:<br>
+      <code>"Where's the showroom?"</code><code>"How much is a sofa?"</code><code>"Can I come in before January?"</code><code>"Wednesday evening?"</code><code>"Can you send me fabric samples?"</code><code>"Do you do finance?"</code><code>"Is there a guarantee?"</code><code>"I'll know my schedule tomorrow"</code><code>"Are you an AI?"</code><code>"Don't call me again"</code><code>Interrupt her mid-sentence</code></p>
+    <p class="small" style="margin-top:10px">The full list is in the Feedback v1 tab, tests F1 to F23. For F13 pick "Already booked", for F15 pick "Booking system fails". F16 (Sam update fails) is tested in stage two, once Sam is connected.
+    </p>
+  </section>
+
+  <aside class="side" style="display:grid;gap:20px">
+    <section class="card call">
+      <div class="avatar" id="av">L</div>
+      <b>Laura · McGuckin Furniture</b>
+      <div style="display:grid;gap:8px;margin:14px 0 6px;text-align:left">
+        <label class="small" style="margin:0">Your first name <input id="fn" value="Ronan" maxlength="30" style="font:inherit;width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-top:4px"></label>
+        <label class="small" style="margin:0">Test lead <select id="sc" style="font:inherit;width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-top:4px;background:#fff">
+          <option value="sofa">Asked about a sofa</option>
+          <option value="corner">Asked about a corner sofa</option>
+          <option value="suite">Asked about a suite</option>
+          <option value="chair">Asked about a chair</option>
+          <option value="recover">Asked about recovering</option>
+          <option value="blank">Form left blank ("about furniture")</option>
+          <option value="booked">Already booked (test F13)</option>
+          <option value="bookfail">Booking system fails (test F15)</option>
+        </select></label>
+      </div>
+      <div class="status" id="st">Ready when you are.</div>
+      <button id="btn">Call Laura</button>
+      <p class="small">Calls end after 8 minutes. Every test call is recorded, so we can review it with you.</p>
+    </section>
+
+    <section class="card">
+      <h2>Tell us what to fix</h2>
+      <p class="small" style="margin:0 0 14px">After each call, fill in the matching F row: pass or fail, and what she should do instead. We fix it and write our note in the sheet.</p>
+      <a class="fb" href="https://docs.google.com/spreadsheets/d/1rzdz__peoyXF5R2tIO3jZ9ZqJUFF-VG0Vooes6tD0Vg/edit#gid=1020908754" target="_blank" rel="noopener">Open Feedback v1 tab</a>
+    </section>
+
+    <section class="card">
+      <h2>Test minutes</h2>
+      <div class="nums">
+        <div><div class="num" id="used">–</div><div class="lbl">Used</div></div>
+        <div><div class="num" id="left">–</div><div class="lbl">Left</div></div>
+        <div><div class="num" id="budget">50</div><div class="lbl">Test budget</div></div>
+      </div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <p class="small" style="margin-top:0">You have 50 minutes to test Laura before she goes live. <span id="calls"></span></p>
+      <p class="small">These test minutes are separate. Your 300 trial minutes only start when Laura calls real leads.</p>
+      <p class="small" id="upd"></p>
+    </section>
+  </aside>
+</main>
+
+<script type="module">
+  import { RetellWebClient } from "https://cdn.jsdelivr.net/npm/retell-client-js-sdk@3.0.4/+esm";
+  const API = "https://mcguckin-laura.promptshift-setter.workers.dev/client-test", K = "pcv-Z20Kupupsnhje2warqp1";
+  const btn = document.getElementById("btn"), st = document.getElementById("st"), av = document.getElementById("av");
+  const client = new RetellWebClient();
+  let live = false;
+  const set = (t) => st.textContent = t;
+  client.on("call_started", () => { live = true; set("Connected. Say hello."); btn.textContent = "End call"; btn.className = "end"; btn.disabled = false; });
+  client.on("agent_start_talking", () => av.classList.add("talk"));
+  client.on("agent_stop_talking", () => av.classList.remove("talk"));
+  client.on("call_ended", () => { live = false; av.classList.remove("talk"); set("Call ended. Thanks for testing!"); btn.textContent = "Call Laura again"; btn.className = ""; btn.disabled = false; setTimeout(usage, 4000); setTimeout(usage, 70000); });
+  client.on("error", (e) => { live = false; set("Something went wrong. Please try again."); btn.textContent = "Call Laura"; btn.className = ""; btn.disabled = false; console.error(e); });
+  btn.onclick = async () => {
+    if (live) { client.stopCall(); return; }
+    btn.disabled = true; set("Connecting…");
+    try {
+      const team = new URLSearchParams(location.hash.slice(1)).get("team");
+      const r = await fetch(API + "/web-call?k=" + K + (team ? "&team=" + encodeURIComponent(team) : ""), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ first_name: document.getElementById("fn").value, scenario: document.getElementById("sc").value }) });
+      const c = await r.json();
+      if (!c.access_token) { set(c.error || "Could not start the call."); btn.disabled = false; return; }
+      await client.startCall({ accessToken: c.access_token, callId: c.call_id, transport: c.transport, url: c.url, iceServers: c.ice_servers, baseURL: "https://api.retellai.com" });
+    } catch (e) { console.error(e); set("Could not start the call. Check your microphone and try again."); btn.disabled = false; }
+  };
+  async function usage() {
+    try {
+      const u = await (await fetch(API + "/usage?k=" + K)).json();
+      document.getElementById("used").textContent = u.test_used.toFixed(1);
+      document.getElementById("left").textContent = u.test_left.toFixed(1);
+      document.getElementById("budget").textContent = u.test_budget;
+      const pct = Math.min(100, u.test_used / u.test_budget * 100), f = document.getElementById("fill");
+      f.style.width = pct + "%"; f.style.background = pct >= 80 ? "var(--warn)" : "var(--accent)";
+      document.getElementById("calls").textContent = u.test_calls + (u.test_calls === 1 ? " test call" : " test calls") + " so far.";
+      document.getElementById("upd").textContent = "Updated " + new Date(u.at).toLocaleString();
+    } catch (e) { console.error(e); }
+  }
+  usage(); setInterval(usage, 60000);
+</script>
+</body>
+</html>
