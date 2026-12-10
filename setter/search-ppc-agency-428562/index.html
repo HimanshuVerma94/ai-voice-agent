@@ -42,7 +42,7 @@
 <script>
 /* Demo limits (Nick, 2026-11-26): open for 7 days, 3 call/chat starts per browser. */
 (function () {
-  var EXPIRES = Date.parse("2026-12-10T00:00:00Z"), KEY = "sam_tries_search-ppc-agency-428562", MAX = 3;
+  var EXPIRES = Date.parse("2026-12-03T00:00:00Z"), KEY = "sam_tries_search-ppc-agency-428562", MAX = 3;
   var MSG_EXPIRED = ["This demo has expired.", "Message me on Upwork and I'll set up a fresh one for you."];
   var MSG_USED = ["You've used all 3 tries of this demo.", "Message me on Upwork to see it live on your own leads."];
   function used() { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } }
@@ -94,8 +94,7 @@
   <section class="panel">
     <div id="retell"
       data-retell-widget="true"
-      data-voice-public-key="public_key_3481666dc893daca3e68d"
-      data-voice-agent-id="agent_1f17eb3f3d58fa4c4baa9b8a94"
+      
       data-title="Sam · your agency"
       data-bot-name="Sam"
       data-color="#14171f"></div>
