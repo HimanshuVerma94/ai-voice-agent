@@ -42,7 +42,7 @@
 <script>
 /* Demo limits (Nick, 2026-11-26): open for 7 days, 3 call/chat starts per browser. */
 (function () {
-  var EXPIRES = Date.parse("2026-12-11T00:00:00Z"), KEY = "sam_tries_my-service-robot-521682", MAX = 3;
+  var EXPIRES = Date.parse("2026-12-04T00:00:00Z"), KEY = "sam_tries_my-service-robot-521682", MAX = 3;
   var MSG_EXPIRED = ["This demo has expired.", "Message me on Upwork and I'll set up a fresh one for you."];
   var MSG_USED = ["You've used all 3 tries of this demo.", "Message me on Upwork to see it live on your own leads."];
   function used() { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } }
@@ -94,13 +94,12 @@
   <section class="panel">
     <div id="retell"
       data-retell-widget="true"
-      data-voice-public-key="public_key_3481666dc893daca3e68d"
-      data-voice-agent-id="agent_77e72971817c4e28c7432e0e44"
+      
       data-title="Sam · My Service Robot"
       data-bot-name="Sam"
       data-color="#14171f"></div>
     <div class="ended-box" id="ended-msg"></div>
-    <p class="note">Demo only. Prices and details are examples. Calls end after 3 minutes. Open for 7 days.</p>
+    <p class="note">Demo only. Prices and details are examples. Calls end after 3 minutes. Open for 30 days.</p>
   </section>
 </main>
 <script>
