@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Sam - report</title>
+<style>
+:root{--ink:#111827;--mut:#6b7280;--line:#e5e7eb;--bg:#f6f7f9;--ok:#0f766e;--warn:#c2410c}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:980px;margin:0 auto;padding:24px 18px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;margin:0}.mut{color:var(--mut);font-size:13px}
+.nav{display:flex;align-items:center;gap:8px}.nav button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:14px}
+.nav b{min-width:120px;text-align:center}
+.tabs{display:flex;gap:6px;margin-top:14px}.tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;cursor:pointer;font-size:14px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+.card h2{font-size:14px;margin:0 0 12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;gap:10px;flex-wrap:wrap}.kpi{flex:1 1 110px;min-width:100px}
+.num{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}.lab{font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #f0f1f3;font-size:14px}th{color:var(--mut);font-weight:600;font-size:12px}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:#f3f4f6}
+.pill.booked{background:#dcfce7;color:#166534}.pill.miss{background:#f3f4f6;color:#6b7280}.pill.talk{background:#e0f2fe;color:#075985}.pill.flag{background:#ffedd5;color:#9a3412}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+#err{color:var(--warn);margin-top:14px}
+</style></head><body><div class="wrap">
+<header>
+  <div><h1>Sam &middot; report</h1><div class="mut">AI setter &middot; leads, calls, texts and bookings</div></div>
+  <div class="nav"><button id="prev" aria-label="Previous month">&larr;</button><b id="mon">&nbsp;</b><button id="next" aria-label="Next month">&rarr;</button></div>
+</header>
+<div class="tabs"><button data-p="uk">UK gyms</button><button data-p="us">US stores</button></div>
+<div id="err"></div>
+
+<div class="card"><h2>Leads this month</h2>
+  <div class="row">
+    <div class="kpi"><div class="num" id="leads">-</div><div class="lab">new leads</div></div>
+    <div class="kpi"><div class="num" id="called">-</div><div class="lab">called</div></div>
+    <div class="kpi"><div class="num" id="reached">-</div><div class="lab">reached (talked)</div></div>
+    <div class="kpi"><div class="num" id="booked">-</div><div class="lab">booked by Sam</div></div>
+    <div class="kpi"><div class="num" id="nq">-</div><div class="lab">not qualified</div></div>
+    <div class="kpi"><div class="num" id="tb">-</div><div class="lab">texted back</div></div>
+    <div class="kpi"><div class="num" id="pe">-</div><div class="lab">5-day plan ended</div></div>
+  </div>
+</div>
+
+<div class="card"><h2>Activity this month</h2>
+  <div class="row" style="margin-bottom:10px">
+    <div class="kpi"><div class="num" id="calls">-</div><div class="lab">calls</div></div>
+    <div class="kpi"><div class="num" id="dd">-</div><div class="lab">double dials</div></div>
+    <div class="kpi"><div class="num" id="texts">-</div><div class="lab">texts sent</div></div>
+    <div class="kpi"><div class="num" id="min">-</div><div class="lab">talk minutes</div></div>
+  </div>
+  <table><thead><tr><th>When</th><th>Lead</th><th>What</th><th>Length</th><th>Result</th><th>Transcript</th></tr></thead><tbody id="list"></tbody></table>
+</div>
+
+<p class="mut">Full transcripts and summaries are in each lead's Notes in GHL. Your test contact is hidden. Updated <span id="at">-</span></p>
+</div>
+<script>
+const BRIDGE = "https://promptshift-ai-setter.promptshift-setter.workers.dev";
+const Q = new URLSearchParams(location.search), K = Q.get("k") || "";
+let P = Q.get("p") === "us" ? "us" : "uk";
+const TZ = { uk: "Europe/London", us: "America/New_York" };
+let GHL = "https://app.gohighlevel.com";
+try { if (document.referrer) { const o = new URL(document.referrer).origin; if (o.startsWith("https://")) GHL = o; } } catch (e) {}
+let ym = new Date().toISOString().slice(0, 7);
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const OUT = { booked: ["Booked", "booked"], already_booked_confirmed: ["Already booked", "booked"], no_answer: ["No answer", "miss"], voicemail: ["Voicemail", "miss"],
+  not_interested: ["Not interested", "flag"], do_not_contact: ["Do not contact", "flag"], not_qualified: ["Not qualified", "flag"], wrong_person: ["Wrong person", "flag"],
+  call_back_later: ["Call back later", "talk"], gatekeeper: ["Gatekeeper", "talk"], unknown: ["Talked", "talk"] };
+const KIND = { lead: ["New lead", "talk"], reply: ["Texted back", "booked"], stop: ["Stopped", "miss"], end: ["Plan ended", "miss"] };
+const dur = (s) => (s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`);
+const fmt = (t) => new Intl.DateTimeFormat("en-GB", { timeZone: TZ[P], month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(t));
+const monName = (m) => new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(m + "-15T12:00:00Z"));
+function shift(d) { let [y, m] = ym.split("-").map(Number); m += d; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } ym = `${y}-${String(m).padStart(2, "0")}`; load(); }
+$("prev").onclick = () => shift(-1); $("next").onclick = () => shift(1);
+document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => { P = b.dataset.p; load(); });
+async function load() {
+  document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.p === P));
+  $("mon").textContent = monName(ym); $("err").textContent = "";
+  try {
+    const r = await fetch(`${BRIDGE}/report-data?k=${encodeURIComponent(K)}&p=${P}&m=${ym}`); const d = await r.json();
+    if (!r.ok || d.error) throw new Error(d.error || "not available");
+    for (const [id, k] of [["leads", "leads"], ["called", "called"], ["reached", "reached"], ["booked", "booked"], ["nq", "not_qualified"],
+      ["tb", "texted_back"], ["pe", "plan_ended"], ["calls", "calls"], ["dd", "double_dials"], ["texts", "texts"], ["min", "minutes"]]) $(id).textContent = d[k];
+    $("list").innerHTML = d.list.length ? d.list.map((c) => {
+      const link = `${GHL}/v2/location/${encodeURIComponent(d.location)}/contacts/detail/${encodeURIComponent(c.c)}`;
+      const isCall = c.k === "call";
+      const o = isCall ? (OUT[c.o] || [String(c.o || "").replace(/_/g, " "), "talk"]) : (KIND[c.k] || [c.k, "talk"]);
+      const what = isCall ? `Call ${esc(c.a || "")}${c.d ? " &middot; double dial" : ""}` : (c.k === "stop" ? `Stopped (${esc(c.o)})` : "");
+      return `<tr><td>${fmt(c.t)}</td><td>${esc(c.n || "-")}</td><td>${what}</td>` +
+        `<td>${isCall && c.s ? dur(c.s) : "-"}</td><td><span class="pill ${o[1]}">${esc(o[0])}</span></td>` +
+        `<td><a href="${link}" target="_top">Open contact</a></td></tr>`;
+    }).join("") : `<tr><td colspan="6" class="mut">Nothing yet this month.</td></tr>`;
+    $("at").textContent = fmt(d.at);
+  } catch (e) { $("err").textContent = "Couldn't load the report: " + e.message + ". Refresh in a minute."; }
+}
+load(); setInterval(load, 5 * 60 * 1000);
+</script>
+</body></html>
