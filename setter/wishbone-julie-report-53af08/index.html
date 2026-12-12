@@ -59,7 +59,7 @@ a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
   <table><thead><tr><th>When</th><th>Call</th><th>Length</th><th>Outcome</th><th>Contact &amp; transcript</th></tr></thead><tbody id="list"></tbody></table>
 </div>
 
-<p class="mut">Transcripts and summaries are on each lead's contact page in GHL (Notes). Minutes are exact call length, to the second.
+<p class="mut">Transcripts: click "Transcript" to open the lead's Conversations thread (staff-only comment after each call). Also in each contact's Notes. Minutes are exact call length, to the second.
 No names or phone numbers are shown on this page. Updated <span id="at">-</span></p>
 </div>
 <script>
@@ -97,7 +97,7 @@ async function load() {
       const link = `${GHL}/v2/location/${encodeURIComponent(d.location)}/contacts/detail/${encodeURIComponent(c.c)}`;
       return `<tr><td>${fmt(c.t)}</td><td>${c.a === "in" ? "Inbound" : "Attempt " + esc(c.a)}${c.d ? " &middot; double dial" : ""}</td>` +
         `<td>${c.s ? dur(c.s) : "-"}</td><td><span class="pill ${o[1]}">${esc(o[0])}</span></td>` +
-        `<td><a href="${link}" target="_top">Open contact</a></td></tr>`;
+        `<td>${c.v ? `<a href="${GHL}/v2/location/${encodeURIComponent(d.location)}/conversations/conversations/${encodeURIComponent(c.v)}" target="_top">Transcript</a> &middot; ` : ""}<a href="${link}" target="_top">Open contact</a></td></tr>`;
     }).join("") : `<tr><td colspan="5" class="mut">No calls this month yet.</td></tr>`;
     $("at").textContent = fmt(d.at);
   } catch (e) { $("err").textContent = "Couldn't load the report: " + e.message + ". Please refresh in a minute."; }
