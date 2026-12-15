@@ -49,10 +49,10 @@ a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
     <div class="kpi"><div class="num" id="texts">-</div><div class="lab">texts sent</div></div>
     <div class="kpi"><div class="num" id="min">-</div><div class="lab">talk minutes</div></div>
   </div>
-  <table><thead><tr><th>When</th><th>Lead</th><th>What</th><th>Length</th><th>Result</th><th>Transcript</th></tr></thead><tbody id="list"></tbody></table>
+  <table><thead><tr><th>When</th><th>Lead</th><th>What</th><th>Length</th><th>Result</th><th>Recording &amp; contact</th></tr></thead><tbody id="list"></tbody></table>
 </div>
 
-<p class="mut">Full transcripts and summaries are in each lead's Notes in GHL. Your test contact is hidden. Updated <span id="at">-</span></p>
+<p class="mut">Click Recording to listen. After each answered call, a staff-only comment with the summary and recording goes into the lead's Conversations thread. Full transcripts are in the lead's Notes. Your test contact is hidden. Updated <span id="at">-</span></p>
 </div>
 <script>
 const BRIDGE = "https://promptshift-ai-setter.promptshift-setter.workers.dev";
@@ -89,7 +89,7 @@ async function load() {
       const what = isCall ? `Call ${esc(c.a || "")}${c.d ? " &middot; double dial" : ""}` : (c.k === "stop" ? `Stopped (${esc(c.o)})` : "");
       return `<tr><td>${fmt(c.t)}</td><td>${esc(c.n || "-")}</td><td>${what}</td>` +
         `<td>${isCall && c.s ? dur(c.s) : "-"}</td><td><span class="pill ${o[1]}">${esc(o[0])}</span></td>` +
-        `<td><a href="${link}" target="_top">Open contact</a></td></tr>`;
+        `<td>${isCall && c.r && c.s >= 5 ? `<a href="${BRIDGE}/rec?k=${encodeURIComponent(K)}&id=${encodeURIComponent(c.r)}" target="_blank">&#9654; Recording</a> &middot; ` : ""}<a href="${link}" target="_top">Open contact</a></td></tr>`;
     }).join("") : `<tr><td colspan="6" class="mut">Nothing yet this month.</td></tr>`;
     $("at").textContent = fmt(d.at);
   } catch (e) { $("err").textContent = "Couldn't load the report: " + e.message + ". Refresh in a minute."; }
