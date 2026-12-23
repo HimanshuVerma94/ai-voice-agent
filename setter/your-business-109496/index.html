@@ -30,6 +30,9 @@
   .tries code { font-family:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:2px 8px; display:inline-block; margin:4px 4px 0 0; color:var(--ink); }
   .panel { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:8px; box-shadow:0 10px 30px rgba(20,23,31,.06); }
   .note { font-size:13px; color:var(--muted); text-align:center; margin-top:10px; }
+  .restart { display:block; margin:10px auto 0; font:600 14px Inter,system-ui,sans-serif; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:999px; padding:8px 18px; cursor:pointer; }
+  .restart:hover { background:var(--line); }
+  html.ended .restart { display:none; }
   #retell { width:100%; max-width:420px; height:420px; margin:0 auto; }
   .ended-box { display:none; padding:48px 24px; text-align:center; }
   .ended-box b { display:block; font-size:22px; margin-bottom:8px; }
@@ -38,13 +41,15 @@
   html.ended .ended-box { display:block; }
   html.ended .badge { color:var(--muted); background:var(--line); }
   html.ended .dot { display:none; }
+  .mic-help { display:none; margin:8px; padding:12px 14px; border-radius:12px; background:#fff4e0; border:1px solid #f0d9a8; font-size:15px; }
+  html.mic-off .mic-help { display:block; }
 </style>
 <script>
 /* Demo limits (Nick, 2026-11-26): open for 7 days, 3 call/chat starts per browser. */
 (function () {
-  var EXPIRES = Date.parse("2027-01-10T00:00:00Z"), KEY = "sam_tries_your-business-109496", MAX = 3;
+  var EXPIRES = Date.parse("2027-01-10T00:00:00Z"), KEY = "tries6_your-business-109496", MAX = 6;
   var MSG_EXPIRED = ["This demo has expired.", "Message me on Upwork and I'll set up a fresh one for you."];
-  var MSG_USED = ["You've used all 3 tries of this demo.", "Message me on Upwork to see it live on your own leads."];
+  var MSG_USED = ["You've used all 6 tries of this demo.", "Message me on Upwork to see it live on your own leads."];
   function used() { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } }
   function bump() { try { localStorage.setItem(KEY, used() + 1); } catch (e) {} }
   function end(m) {
@@ -70,6 +75,20 @@
     }
     return realFetch(input, init);
   };
+  /* Mic blocked or missing: say so on the page and give the try back (Nick, 2026-12-23). */
+  function mic(off) { document.documentElement.classList.toggle("mic-off", off); }
+  var md = navigator.mediaDevices;
+  if (!md || !md.getUserMedia) { mic(true); }
+  else {
+    var realMic = md.getUserMedia.bind(md);
+    md.getUserMedia = function (c) {
+      return realMic(c).then(function (s) { mic(false); return s; }, function (e) {
+        mic(true);
+        try { localStorage.setItem(KEY, Math.max(0, used() - 1)); } catch (x) {}
+        throw e;
+      });
+    };
+  }
 })();
 </script>
 </head>
@@ -99,11 +118,18 @@
       data-title="Sam · your business"
       data-bot-name="Sam"
       data-color="#14171f"></div>
+    <div class="mic-help" role="alert"><b>Your microphone is blocked.</b> Click the lock icon next to the web address, allow the microphone, then press call again. On a phone, open this link in Chrome or Safari.</div>
     <div class="ended-box" id="ended-msg"></div>
-    <p class="note">Demo only. Prices and details are examples. Calls end after 3 minutes. Open for 30 days.</p>
+    <button type="button" class="restart" onclick="samRestart()">&#8635; Restart chat</button>
+    <p class="note">Demo only. Prices and details are examples. Calls end after 5 minutes.</p>
   </section>
 </main>
 <script>
+  /* Restart: clear the saved Retell chat so the next visit starts fresh. */
+  function samRestart() {
+    try { ["LS_CHAT_HISTORY", "LS_CHAT_LIST", "LS_CHAT_ID"].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+    location.reload();
+  }
   if (window.__samOpen) {
     var s = document.createElement("script");
     s.src = "https://dashboard.retellai.com/retell-widget-embed.js";
